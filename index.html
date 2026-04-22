@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사이버보안 기초 퀴즈</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --correct: #10b981;
+    --wrong: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0, 212, 255, 0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124, 58, 237, 0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    padding: 40px 0 30px;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(28px, 6vw, 48px);
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(0,212,255,0.5);
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ===== NAV TABS ===== */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== START SCREEN ===== */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(0,212,255,0.05));
+    transition: opacity 0.3s;
+    opacity: 0;
+  }
+
+  .mode-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.15);
+  }
+
+  .mode-card:hover::before { opacity: 1; }
+
+  .mode-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .mode-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .mode-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .mode-card .count-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--border);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 8px;
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .q-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .score-live {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    white-space: nowrap;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .q-type-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .badge-mc { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .badge-sa { background: rgba(124,58,237,0.15); color: #a78bfa; }
+  .badge-tf { background: rgba(16,185,129,0.15); color: var(--accent3); }
+
+  .q-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  /* Multiple choice */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.07);
+  }
+
+  .choice-btn .choice-label {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .choice-btn.correct {
+    border-color: var(--correct);
+    background: rgba(16,185,129,0.12);
+  }
+
+  .choice-btn.correct .choice-label {
+    background: var(--correct);
+    color: #fff;
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(239,68,68,0.12);
+  }
+
+  .choice-btn.wrong .choice-label {
+    background: var(--wrong);
+    color: #fff;
+  }
+
+  /* Short answer */
+  .sa-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .sa-input:focus { border-color: var(--accent); }
+
+  .sa-input.correct { border-color: var(--correct); background: rgba(16,185,129,0.08); }
+  .sa-input.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.08); }
+
+  .submit-btn {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 28px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,212,255,0.3); }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Feedback */
+  .feedback-box {
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+    animation: fadeIn 0.3s;
+  }
+
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); }
+  .feedback-box.wrong-fb { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); }
+
+  .feedback-box strong { display: block; margin-bottom: 4px; font-size: 15px; }
+
+  .next-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 28px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.2s;
+    width: 100%;
+    display: none;
+  }
+
+  .next-btn.show { display: block; }
+  .next-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 0deg, var(--accent2) var(--score-deg, 0deg), var(--surface2) var(--score-deg, 0deg));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    background: var(--surface);
+    border-radius: 50%;
+  }
+
+  .score-num {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 36px;
+    color: var(--accent);
+    position: relative;
+    z-index: 1;
+  }
+
+  .result-grade {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin: 24px 0;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-item .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-item .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .review-list {
+    text-align: left;
+    margin-top: 20px;
+  }
+
+  .review-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .review-item.r-correct { border-left: 3px solid var(--correct); }
+  .review-item.r-wrong { border-left: 3px solid var(--wrong); }
+
+  .review-q { font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .review-a { color: var(--muted); font-size: 13px; }
+  .review-a span { color: var(--correct); }
+  .review-a .your-wrong { color: var(--wrong); }
+
+  /* ===== LEADERBOARD ===== */
+  .lb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lb-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .lb-item:hover { border-color: var(--border); }
+
+  .lb-rank {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 20px;
+    width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .rank-1 { color: #fbbf24; }
+  .rank-2 { color: #94a3b8; }
+  .rank-3 { color: #cd7c3e; }
+
+  .lb-name { flex: 1; font-weight: 600; font-size: 15px; }
+  .lb-mode { font-size: 12px; color: var(--muted); }
+
+  .lb-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .lb-date {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* ===== MISC ===== */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .btn-outline {
+    flex: 1;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .name-input-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .name-input-wrap h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .name-field {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .name-field:focus { border-color: var(--accent); }
+
+  .tf-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .tf-btn {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tf-btn:hover:not(:disabled) { border-color: var(--accent); }
+  .tf-btn.correct { border-color: var(--correct); background: rgba(16,185,129,0.12); color: var(--correct); }
+  .tf-btn.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.1); color: var(--wrong); }
+
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+  }
+
+  .loading::after {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-left: 8px;
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* timer */
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .timer-val { color: var(--text); }
+  .timer-val.urgent { color: var(--danger); animation: blink 0.5s infinite; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">🔐 Cybersecurity Quiz</div>
+    <h1>사이버보안 기초<br><span>마스터 퀴즈</span></h1>
+    <p>Ch01 · Ch02 강의 내용 기반 | 객관식 + 주관식 + OX</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('start')">🏠 시작</button>
+    <button class="tab-btn" onclick="showTab('leaderboard')">🏆 랭킹</button>
+  </div>
+
+  <!-- ===== START SCREEN ===== -->
+  <div id="screen-start" class="screen active">
+    <div class="name-input-wrap">
+      <h3>👤 닉네임 입력</h3>
+      <input type="text" id="playerName" class="name-field" placeholder="닉네임을 입력하세요 (랭킹 등록용)" maxlength="20">
+    </div>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startQuiz('mc')">
+        <span class="count-badge">10문제</span>
+        <span class="mode-icon">🎯</span>
+        <h3>객관식 모드</h3>
+        <p>4지선다 객관식으로 핵심 개념을 빠르게 점검해보세요</p>
+      </div>
+      <div class="mode-card" onclick="startQuiz('sa')">
+        <span class="count-badge">8문제</span>
+        <span class="mode-icon">✏️</span>
+        <h3>주관식 모드</h3>
+        <p>직접 키워드를 입력하며 깊이 있는 이해도를 확인하세요</p>
+      </div>
+      <div class="mode-card" onclick="startQuiz('mix')">
+        <span class="count-badge">15문제</span>
+        <span class="mode-icon">⚡</span>
+        <h3>혼합 모드</h3>
+        <p>객관식 + 주관식 + OX 문제를 모두 풀어보는 종합 테스트</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ SCREEN ===== -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <div class="q-counter" id="qCounter">1 / 10</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="score-live" id="scoreLive">✓ 0</div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <!-- injected -->
+    </div>
+
+    <div id="feedbackBox" class="feedback-box"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">다음 문제 →</button>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div id="screen-result" class="screen">
+    <div class="result-card">
+      <div class="score-circle" id="scoreCircle">
+        <div class="score-num" id="scoreNum">0%</div>
+      </div>
+      <div class="result-grade" id="resultGrade"></div>
+      <p id="resultMsg" style="color:var(--muted);font-size:14px;"></p>
+      <div class="result-stats">
+        <div class="stat-item">
+          <div class="val" id="statCorrect">0</div>
+          <div class="lbl">정답</div>
+        </div>
+        <div class="stat-item">
+          <div class="val" id="statWrong" style="color:var(--danger)">0</div>
+          <div class="lbl">오답</div>
+        </div>
+        <div class="stat-item">
+          <div class="val" id="statTime" style="color:var(--warning)">0s</div>
+          <div class="lbl">소요시간</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-list" id="reviewList"></div>
+
+    <div class="btn-row">
+      <button class="btn-outline" onclick="goHome()">🏠 홈으로</button>
+      <button class="btn-outline" onclick="showTab('leaderboard')">🏆 랭킹 보기</button>
+    </div>
+  </div>
+
+  <!-- ===== LEADERBOARD SCREEN ===== -->
+  <div id="screen-leaderboard" class="screen">
+    <div id="lbContent">
+      <div class="loading">랭킹 불러오는 중</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== QUESTION BANK =====
+const QUESTIONS = {
+  mc: [
+    {
+      q: "정보보안(Information Security)의 핵심 3요소 CIA Triad는?",
+      choices: ["기밀성·무결성·가용성", "인증·인가·감사", "암호화·방화벽·VPN", "예방·탐지·복구"],
+      answer: 0,
+      explain: "CIA Triad = Confidentiality(기밀성) + Integrity(무결성) + Availability(가용성). 모든 보안 통제의 기반입니다."
+    },
+    {
+      q: "다음 중 '정보보안(Information Security)'의 정의로 가장 올바른 것은?",
+      choices: [
+        "해킹을 방지하는 기술적 조치",
+        "정보와 정보시스템을 무단 접근, 사용, 공개, 훼손, 수정, 파괴로부터 보호하는 것",
+        "네트워크 트래픽을 모니터링하는 행위",
+        "개인정보를 암호화하는 기술"
+      ],
+      answer: 1,
+      explain: "정보보안 = '정보 및 정보시스템'을 unauthorized access, use, disclosure, disruption, modification, destruction으로부터 보호하여 CIA를 달성하는 것."
+    },
+    {
+      q: "기밀성(Confidentiality)을 보장하는 도구로 잘못 연결된 것은?",
+      choices: [
+        "암호화(Encryption) - 데이터 보호",
+        "접근 통제(Access Control) - 신원 확인 후 접근 허용",
+        "버전 관리(Version Control) - Git으로 변경 추적",
+        "스테가노그래피(Steganography) - 정보 숨기기"
+      ],
+      answer: 2,
+      explain: "버전 관리(Version Control)는 무결성(Integrity) 도구입니다. 기밀성 도구는 암호화, 접근제어, 데이터 분류, 스테가노그래피 등입니다."
+    },
+    {
+      q: "랜섬웨어 공격이 CIA Triad를 침해하는 순서로 올바른 것은?",
+      choices: [
+        "기밀성 → 가용성 → 무결성",
+        "무결성 → 기밀성 → 가용성",
+        "가용성 → 무결성 → 기밀성",
+        "기밀성 → 무결성 → 가용성"
+      ],
+      answer: 0,
+      explain: "랜섬웨어: Exfiltration(기밀성 침해) → Encryption 파일 잠금(가용성 침해) → Corruption/백도어(무결성 침해) 순서입니다."
+    },
+    {
+      q: "인증(Authentication)과 인가(Authorization)의 차이로 올바른 것은?",
+      choices: [
+        "인증은 권한 부여, 인가는 신원 확인이다",
+        "인증은 신원 확인, 인가는 시스템 자원 접근 권한 부여이다",
+        "인증과 인가는 동일한 개념이다",
+        "인증은 암호화를 의미하고, 인가는 복호화를 의미한다"
+      ],
+      answer: 1,
+      explain: "Authentication(인증) = 신원 확인(Who are you?), Authorization(인가) = 접근 권한 부여(What can you do?)."
+    },
+    {
+      q: "NIST CSF 2.0의 6가지 핵심 기능(Core Function)에 포함되지 않는 것은?",
+      choices: ["Govern(거버넌스)", "Detect(탐지)", "Encrypt(암호화)", "Recover(복구)"],
+      answer: 2,
+      explain: "NIST CSF 2.0의 6가지 기능: Govern, Identify, Protect, Detect, Respond, Recover. Encrypt(암호화)는 독립 기능이 아닙니다."
+    },
+    {
+      q: "자산(Asset)의 분류 중 '무형 자산(Intangible Asset)'에 해당하는 것은?",
+      choices: ["서버 하드웨어", "네트워크 장비", "기업의 평판(Reputation)", "USB 드라이브"],
+      answer: 2,
+      explain: "무형 자산(Intangible): 인적 자원, 데이터, 소프트웨어, 저작권, 평판 등. 유형 자산(Tangible): 하드웨어, 네트워크 장비 등."
+    },
+    {
+      q: "소극적 공격(Passive Attack)의 특징으로 올바른 것은?",
+      choices: [
+        "시스템을 직접 변경하고 데이터를 파괴한다",
+        "네트워크 트래픽을 도청하며 탐지가 어렵다",
+        "DDoS처럼 서비스를 마비시킨다",
+        "악성코드로 시스템에 침투한다"
+      ],
+      answer: 1,
+      explain: "Passive Attack = 정보를 관찰·수집하는 은밀한 공격. 탐지 어려움, 시스템 변경 없음, 정보 수집이 특징. 예: Eavesdropping, Traffic Analysis."
+    },
+    {
+      q: "보안(Security)과 효율성(Efficiency)의 관계에 대한 설명으로 옳은 것은?",
+      choices: [
+        "보안을 높이면 항상 효율성도 높아진다",
+        "보안과 효율성은 트레이드오프 관계로 균형이 필요하다",
+        "효율성을 높이면 보안도 자동으로 강화된다",
+        "둘은 완전히 무관한 개념이다"
+      ],
+      answer: 1,
+      explain: "보안 ↑ → 사용 편의성·효율 ↓ 트레이드오프 관계. 예: 복잡한 인증 절차는 보안을 높이지만 UX를 저하시킵니다."
+    },
+    {
+      q: "Verification과 Validation의 차이로 올바른 것은?",
+      choices: [
+        "Verification = 사용자 만족, Validation = 명세서 준수",
+        "Verification = 명세서 준수(올바르게 만들고 있는가), Validation = 사용자 만족(올바른 것을 만들고 있는가)",
+        "두 용어는 동의어이다",
+        "Verification은 보안 감사, Validation은 취약점 점검이다"
+      ],
+      answer: 1,
+      explain: "Verification: '올바르게' 만들고 있는가 (Are we building it right?) / Validation: '올바른' 시스템을 만들고 있는가 (Are we building the right thing?)"
+    }
+  ],
+
+  sa: [
+    {
+      q: "CIA Triad의 세 가지 요소를 한국어로 모두 쓰시오.",
+      keywords: ["기밀성", "무결성", "가용성"],
+      answer: "기밀성(Confidentiality), 무결성(Integrity), 가용성(Availability)",
+      explain: "CIA Triad는 정보보안의 핵심 3대 목표입니다."
+    },
+    {
+      q: "무결성(Integrity)의 전략적 목표인 'Non-Repudiation'을 한국어로 쓰고 간략히 설명하시오.",
+      keywords: ["부인", "부인방지", "부인 방지"],
+      answer: "부인 방지(Non-Repudiation): 누가 무엇을 했는지 증명할 수 있는, 부인할 수 없는 증거를 제공하는 것.",
+      explain: "서명과 같이 '내가 하지 않았다'고 부인할 수 없도록 행위 증거를 남기는 것입니다."
+    },
+    {
+      q: "위험(Risk)은 어떤 두 요소의 조합으로 발생하는가? 한국어 용어로 쓰시오.",
+      keywords: ["위협", "취약점", "threat", "vulnerability"],
+      answer: "위험(Risk) = 위협(Threat) × 취약점(Vulnerability). 여기에 자산(Asset)의 가치가 결합됩니다.",
+      explain: "Risk = Asset × Threat × Vulnerability. 세 요소를 관리하는 것이 위험 관리 프레임워크의 목표입니다."
+    },
+    {
+      q: "소극적 공격(Passive Attack)과 능동적 공격(Active Attack)의 가장 큰 차이점을 서술하시오.",
+      keywords: ["도청", "변경", "수집", "탐지"],
+      answer: "Passive: 정보를 관찰/수집만 하고 시스템을 변경하지 않아 탐지가 어렵다. Active: 직접 시스템을 변경·파괴하므로 탐지는 쉽지만 직접적 피해를 준다.",
+      explain: "핵심 차이: 시스템 변경 여부 + 탐지 용이성."
+    },
+    {
+      q: "정보보호(Information Protection)와 정보보안(Information Security)의 차이를 서술하시오.",
+      keywords: ["목적", "방법", "목적지향", "방법지향"],
+      answer: "정보보호: 목적 지향적(Purpose-oriented), 특정 대상 보호, 원칙적·일반적. 정보보안: 방법 지향적(Method-oriented), 보호하기 위한 구체적 방법과 절차.",
+      explain: "보호(Protection)는 '무엇을 지킬 것인가', 보안(Security)은 '어떻게 지킬 것인가'에 집중합니다."
+    },
+    {
+      q: "가용성(Availability) Toolkit에서 DDoS 공격에 대응하는 방법은 무엇인가?",
+      keywords: ["ddos", "완화", "mitigation", "트래픽", "필터"],
+      answer: "DDoS Mitigation: 악성 트래픽을 필터링하여 시스템 용량 초과를 방지. 이외에도 Redundancy/Failover, Backups & DR, Patch Management가 가용성 도구입니다.",
+      explain: "가용성 도구: Redundancy, DDoS Mitigation, Backups & DR, Patch Management."
+    },
+    {
+      q: "NIST CSF 2.0에서 새롭게 추가된 기능(Function)은 무엇인가?",
+      keywords: ["govern", "거버넌스"],
+      answer: "Govern(거버넌스): 전략 확립, 리스크 허용 범위 설정, 공급망 리스크 관리를 담당하는 신규 기능.",
+      explain: "CSF 1.0 대비 CSF 2.0의 주요 변화: GOVERN 기능 추가 및 공급망(Supply Chain) 리스크 관리 통합."
+    },
+    {
+      q: "강한 패스워드의 4가지 조건을 쓰시오.",
+      keywords: ["길이", "복잡", "예측", "고유", "복잡성", "유일"],
+      answer: "① Length(충분한 길이) ② Complexity(대소문자+숫자+특수기호 혼합) ③ Unpredictability(예측 불가능, 사전 단어 배제) ④ Unique Usage(타 서비스와 중복 금지)",
+      explain: "KISA 패스워드 지침 기준: 길이·복잡성·예측불가성·고유성."
+    }
+  ],
+
+  tf: [
+    {
+      q: "사이버보안(Cybersecurity)은 '침해 방지'만을 의미한다.",
+      answer: false,
+      explain: "사이버보안은 단순 침해 방지가 아닌 기밀성·무결성·가용성이라는 세 가지 상태를 보장하는 학문입니다."
+    },
+    {
+      q: "Passive Attack(소극적 공격)은 Active Attack보다 탐지하기 어렵다.",
+      answer: true,
+      explain: "Passive Attack은 시스템을 변경하지 않고 정보를 수집만 하므로 탐지가 매우 어렵습니다."
+    },
+    {
+      q: "인증(Authentication)은 시스템 자원에 대한 접근 권한을 부여하는 행위이다.",
+      answer: false,
+      explain: "인증(Authentication)은 신원 확인이고, 권한 부여는 인가(Authorization)입니다."
+    },
+    {
+      q: "보안은 한 번 구축하면 완성되는 '제품(Product)'이 아니라 지속적인 '과정(Process)'이다.",
+      answer: true,
+      explain: "Cybersecurity = ongoing process, not a product. 위협은 끊임없이 진화하므로 보안도 지속적으로 유지·개선되어야 합니다."
+    },
+    {
+      q: "무결성(Integrity) 도구인 해싱(Hashing)은 데이터 한 비트만 바뀌어도 해시값이 달라진다.",
+      answer: true,
+      explain: "SHA-256, MD5 등의 해시 알고리즘은 입력값이 조금만 바뀌어도 완전히 다른 해시값(디지털 지문)을 생성합니다."
+    }
+  ]
+};
+
+// Build mixed questions
+function buildMixedQuiz() {
+  const mc = QUESTIONS.mc.slice(0, 5).map(q => ({...q, type: 'mc'}));
+  const sa = QUESTIONS.sa.slice(0, 5).map(q => ({...q, type: 'sa'}));
+  const tf = QUESTIONS.tf.map(q => ({...q, type: 'tf'}));
+  return shuffle([...mc, ...sa, ...tf]);
+}
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+// ===== STATE =====
+let state = {
+  mode: 'mc',
+  questions: [],
+  current: 0,
+  score: 0,
+  answered: false,
+  startTime: 0,
+  results: [],
+  playerName: ''
+};
+
+// ===== TABS =====
+function showTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['start','leaderboard'][i] === tab);
+  });
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  if (tab === 'leaderboard') loadLeaderboard();
+}
+
+// ===== START QUIZ =====
+function startQuiz(mode) {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) {
+    document.getElementById('playerName').focus();
+    document.getElementById('playerName').style.borderColor = 'var(--danger)';
+    setTimeout(() => document.getElementById('playerName').style.borderColor = '', 1500);
+    return;
+  }
+
+  state.playerName = name;
+  state.mode = mode;
+  state.current = 0;
+  state.score = 0;
+  state.results = [];
+  state.startTime = Date.now();
+
+  if (mode === 'mc') {
+    state.questions = shuffle(QUESTIONS.mc).slice(0, 10).map(q => ({...q, type: 'mc'}));
+  } else if (mode === 'sa') {
+    state.questions = shuffle(QUESTIONS.sa).map(q => ({...q, type: 'sa'}));
+  } else {
+    state.questions = buildMixedQuiz();
+  }
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-quiz').classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+  renderQuestion();
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  state.answered = false;
+
+  document.getElementById('qCounter').textContent = `${state.current + 1} / ${total}`;
+  document.getElementById('progressBar').style.width = `${(state.current / total) * 100}%`;
+  document.getElementById('scoreLive').textContent = `✓ ${state.score}`;
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'next-btn';
+
+  let html = '';
+
+  if (q.type === 'mc') {
+    html = `
+      <div class="q-type-badge badge-mc">객관식</div>
+      <div class="q-text">${q.q}</div>
+      <div class="choices">
+        ${q.choices.map((c, i) => `
+          <button class="choice-btn" onclick="submitMC(${i})" id="choice-${i}">
+            <span class="choice-label">${['A','B','C','D'][i]}</span>
+            ${c}
+          </button>
+        `).join('')}
+      </div>
+    `;
+  } else if (q.type === 'sa') {
+    html = `
+      <div class="q-type-badge badge-sa">주관식</div>
+      <div class="q-text">${q.q}</div>
+      <textarea class="sa-input" id="saInput" placeholder="답을 입력하세요..." rows="3"></textarea>
+      <button class="submit-btn" onclick="submitSA()" id="saSubmit">제출하기</button>
+    `;
+  } else if (q.type === 'tf') {
+    html = `
+      <div class="q-type-badge badge-tf">OX 문제</div>
+      <div class="q-text">${q.q}</div>
+      <div class="tf-row">
+        <button class="tf-btn" onclick="submitTF(true)" id="tfTrue">⭕ 맞다</button>
+        <button class="tf-btn" onclick="submitTF(false)" id="tfFalse">❌ 틀리다</button>
+      </div>
+    `;
+  }
+
+  document.getElementById('questionCard').innerHTML = html;
+}
+
+// ===== SUBMIT HANDLERS =====
+function submitMC(chosen) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.questions[state.current];
+  const correct = q.answer === chosen;
+
+  document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === chosen && !correct) btn.classList.add('wrong');
+  });
+
+  showFeedback(correct, q.explain, q.choices[q.answer]);
+  recordResult(q, correct, chosen + '');
+}
+
+function submitSA() {
+  if (state.answered) return;
+  const input = document.getElementById('saInput');
+  const val = input.value.trim().toLowerCase();
+  if (!val) return;
+
+  state.answered = true;
+  const q = state.questions[state.current];
+
+  const correct = q.keywords.some(kw => val.includes(kw.toLowerCase()));
+  input.classList.add(correct ? 'correct' : 'wrong');
+  document.getElementById('saSubmit').disabled = true;
+
+  showFeedback(correct, q.explain, q.answer);
+  recordResult(q, correct, input.value.trim());
+}
+
+function submitTF(chosen) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.questions[state.current];
+  const correct = q.answer === chosen;
+
+  ['tfTrue', 'tfFalse'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = true;
+  });
+
+  const trueBtn = document.getElementById('tfTrue');
+  const falseBtn = document.getElementById('tfFalse');
+
+  if (q.answer === true) {
+    trueBtn.classList.add('correct');
+    if (!correct) falseBtn.classList.add('wrong');
+  } else {
+    falseBtn.classList.add('correct');
+    if (!correct) trueBtn.classList.add('wrong');
+  }
+
+  showFeedback(correct, q.explain, q.answer ? '맞다 ⭕' : '틀리다 ❌');
+  recordResult(q, correct, chosen ? '맞다' : '틀리다');
+}
+
+function showFeedback(correct, explain, correctAnswer) {
+  if (correct) state.score++;
+  document.getElementById('scoreLive').textContent = `✓ ${state.score}`;
+
+  const fb = document.getElementById('feedbackBox');
+  fb.innerHTML = `
+    <strong>${correct ? '🎉 정답!' : '❌ 오답'}</strong>
+    ${!correct ? `<div style="margin-bottom:6px;font-size:13px;color:var(--muted)">정답: <span style="color:var(--correct)">${correctAnswer}</span></div>` : ''}
+    <div style="font-size:13px;color:var(--muted);">💡 ${explain}</div>
+  `;
+  fb.className = `feedback-box show ${correct ? 'correct-fb' : 'wrong-fb'}`;
+
+  document.getElementById('nextBtn').className = 'next-btn show';
+}
+
+function recordResult(q, correct, userAnswer) {
+  state.results.push({
+    question: q.q,
+    correct,
+    userAnswer,
+    correctAnswer: q.answer !== undefined
+      ? (q.type === 'mc' ? q.choices[q.answer] : (q.type === 'tf' ? (q.answer ? '맞다' : '틀리다') : q.answer))
+      : q.answer
+  });
+}
+
+// ===== NEXT QUESTION =====
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ===== RESULT =====
+async function showResult() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-result').classList.add('active');
+
+  const total = state.questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const elapsed = Math.round((Date.now() - state.startTime) / 1000);
+
+  // Circle
+  const deg = Math.round(pct / 100 * 360);
+  document.getElementById('scoreCircle').style.setProperty('--score-deg', deg + 'deg');
+  document.getElementById('scoreNum').textContent = pct + '%';
+
+  // Grade
+  let grade, msg;
+  if (pct >= 90) { grade = '🏆 사이버보안 마스터'; msg = '완벽한 이해도입니다!'; }
+  else if (pct >= 70) { grade = '💪 보안 전문가'; msg = '잘 했어요! 조금만 더 복습하면 완벽해요.'; }
+  else if (pct >= 50) { grade = '📚 공부 중'; msg = '개념 정리가 필요해요. 강의를 다시 복습하세요.'; }
+  else { grade = '💡 입문 단계'; msg = '기초부터 차근차근 다시 시작해봐요.'; }
+
+  document.getElementById('resultGrade').textContent = grade;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('statCorrect').textContent = state.score;
+  document.getElementById('statWrong').textContent = total - state.score;
+  document.getElementById('statTime').textContent = elapsed + 's';
+
+  // Review
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = state.results.map((r, i) => `
+    <div class="review-item ${r.correct ? 'r-correct' : 'r-wrong'}">
+      <div class="review-q">${i+1}. ${r.question}</div>
+      <div class="review-a">
+        ${r.correct
+          ? `✅ 정답: <span>${r.correctAnswer}</span>`
+          : `내 답: <span class="your-wrong">${r.userAnswer || '미입력'}</span> &nbsp;|&nbsp; 정답: <span>${r.correctAnswer}</span>`
+        }
+      </div>
+    </div>
+  `).join('');
+
+  // Save to leaderboard
+  await saveScore(pct, elapsed);
+}
+
+// ===== STORAGE (SHARED) =====
+async function saveScore(score, time) {
+  try {
+    const modeLabel = { mc: '객관식', sa: '주관식', mix: '혼합' }[state.mode];
+    const entry = {
+      name: state.playerName,
+      score,
+      mode: modeLabel,
+      time,
+      date: new Date().toLocaleDateString('ko-KR')
+    };
+
+    let records = [];
+    try {
+      const existing = await window.storage.get('leaderboard', true);
+      if (existing) records = JSON.parse(existing.value);
+    } catch(e) {}
+
+    records.push(entry);
+    records.sort((a, b) => b.score - a.score || a.time - b.time);
+    records = records.slice(0, 50); // Keep top 50
+
+    await window.storage.set('leaderboard', JSON.stringify(records), true);
+  } catch(e) {
+    console.log('Storage error:', e);
+  }
+}
+
+async function loadLeaderboard() {
+  const el = document.getElementById('lbContent');
+  el.innerHTML = '<div class="loading">랭킹 불러오는 중</div>';
+
+  try {
+    let records = [];
+    try {
+      const data = await window.storage.get('leaderboard', true);
+      if (data) records = JSON.parse(data.value);
+    } catch(e) {}
+
+    if (records.length === 0) {
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🏆</div>
+          <p>아직 기록이 없어요.<br>첫 번째 도전자가 되어보세요!</p>
+        </div>
+      `;
+      return;
+    }
+
+    el.innerHTML = `
+      <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:14px;color:var(--muted)">총 ${records.length}개 기록</div>
+        <button class="btn-outline" style="max-width:120px;padding:8px 12px;font-size:12px" onclick="loadLeaderboard()">🔄 새로고침</button>
+      </div>
+      <div class="lb-list">
+        ${records.slice(0, 20).map((r, i) => `
+          <div class="lb-item">
+            <div class="lb-rank ${i<3 ? 'rank-'+(i+1) : ''}">${i < 3 ? ['🥇','🥈','🥉'][i] : i+1}</div>
+            <div>
+              <div class="lb-name">${escHtml(r.name)}</div>
+              <div class="lb-mode">${r.mode} · ${r.time}초 · ${r.date}</div>
+            </div>
+            <div class="lb-score">${r.score}%</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>랭킹을 불러오는데 실패했습니다.</p></div>';
+  }
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function goHome() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-start').classList.add('active');
+  document.querySelectorAll('.tab-btn')[0].classList.add('active');
+  document.querySelectorAll('.tab-btn')[1].classList.remove('active');
+}
+</script>
+</body>
+</html>
